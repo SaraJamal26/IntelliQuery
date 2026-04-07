@@ -1,0 +1,8 @@
+flask
+pdfplumber
+sentence-transformers
+faiss-cpu
+numpy
+pyodbc
+openai
+requests

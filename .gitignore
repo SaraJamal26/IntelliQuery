@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Data files (contain proprietary content)
+faiss_index.index
+pdf_text.txt
+pdf_sections.txt
+Techlogix Employee Handbook.pdf
+Techlogix Employee Handbook.docx
+
+# Presentations (internal)
+*.ppt
+*.pptx
+
+# VPN configs
+*.ovpn
+
+# IDE
+.vscode/
+.idea/
+
+# Screenshots (internal)
+Prompt Engineering Screenshots/
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techlogix Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .chat-container {
+            width: 90%;
+            max-width: 600px;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            height: 92%;
+            overflow: hidden;
+        }
+        .chat-header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 18px;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-input-container {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        .chat-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .message.user {
+            text-align: right;
+            background-color: #dcf8c6;
+            margin-left: auto;
+        }
+        .message.bot {
+            text-align: left;
+            background-color: #f1f0f0;
+            margin-right: auto;
+        }
+        .typing-indicator {
+            display: none;
+            margin-bottom: 10px;
+            color: #999;
+            font-style: italic;
+        }
+        .logo {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 170px; /* Adjust the width as needed */
+        }
+        .logout-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #357457;
+        }
+    </style>
+</head>
+<body>
+    <img src="{{ url_for('static', filename='techxlogo.png') }}" alt="Logo" class="logo">
+    <div class="chat-container">
+        <div class="chat-header">
+            Techlogix Chatbot
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">Hello! I'm a user-friendly bot for Techlogix. How can I assist you today?</div>
+        </div>
+        <div class="typing-indicator" id="typing-indicator">Typing...</div>
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type your message...">
+            <button class="chat-button" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <div>
+        <button class="logout-button" onclick="window.location.href='/logout'">Logout</button>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const inputField = document.getElementById('chat-input');
+            const messagesContainer = document.getElementById('chat-messages');
+            const typingIndicator = document.getElementById('typing-indicator');
+            const userMessage = inputField.value;
+
+            if (!userMessage.trim()) return;
+
+            // Display user message
+            const userMessageElement = document.createElement('div');
+            userMessageElement.classList.add('message', 'user');
+            userMessageElement.textContent = userMessage;
+            messagesContainer.appendChild(userMessageElement);
+
+            // Clear input field
+            inputField.value = '';
+
+            // Scroll to the bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Display typing indicator
+            typingIndicator.style.display = 'block';
+
+            // Fetch the bot response from the backend
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: userMessage })
+                });
+                const data = await response.json();
+                // Clean up the bot response by removing ```html and ```
+                let cleanedResponse = data.response.replace(/```html|```/g, '');
+
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+
+                // Display bot response
+                const botMessageElement = document.createElement('div');
+                botMessageElement.classList.add('message', 'bot');
+                botMessageElement.innerHTML = cleanedResponse; // Use innerHTML to render HTML content
+                messagesContainer.appendChild(botMessageElement);
+
+                // Scroll to the bottom
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            } catch (error) {
+                typingIndicator.style.display = 'none';
+                console.error('Error:', error);
+            }
+        }
+
+        // Allow pressing Enter to send a message
+        document.getElementById('chat-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
