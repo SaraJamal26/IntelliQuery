@@ -39,7 +39,7 @@ Semantic Search (FAISS + Sentence Transformers)
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/IntelliQuery.git
+   git clone https://github.com/SaraJamal26/IntelliQuery.git
    cd IntelliQuery
    ```
 
